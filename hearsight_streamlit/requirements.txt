@@ -1,0 +1,9 @@
+streamlit>=1.40
+plotly>=5.20
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+soundfile>=0.12
+# --- hanya untuk Live Demo dengan model sungguhan ---
+faster-whisper>=1.0
+streamlit-webrtc>=0.60      # streaming mikrofon langsung (membawa paket av)
