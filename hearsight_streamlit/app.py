@@ -2,6 +2,7 @@
 
 Jalankan:  streamlit run app.py   (lalu buka http://localhost:8501)
 """
+import json
 import sys
 import time
 from pathlib import Path
@@ -26,6 +27,19 @@ except Exception:  # noqa: BLE001
     HAS_WEBRTC = False
 
 MODELS_DIR = ROOT / "models"
+
+INDICATOR_CSS_RAW = """
+.hs-ind { display:flex; align-items:center; gap:12px; font-size:14px; color:#94a3b8; min-height:44px; }
+.hs-ind .bars { display:flex; align-items:center; gap:4px; height:40px; }
+.hs-ind .bars i { width:5px; border-radius:3px; background:#475569; transition:height .2s ease; }
+.hs-ind.hearing { color:#86efac; } .hs-ind.hearing .bars i { background:#4ade80; }
+.hs-ind.quiet { color:#cbd5e1; } .hs-ind.quiet .bars i { background:#64748b; }
+.hs-ind.connecting { color:#fcd34d; } .hs-ind.connecting .bars i { background:#fbbf24; animation:hs-pulse 1s ease-in-out infinite; }
+.hs-ind.connecting .bars i:nth-child(2){animation-delay:.1s} .hs-ind.connecting .bars i:nth-child(3){animation-delay:.2s}
+.hs-ind.connecting .bars i:nth-child(4){animation-delay:.3s} .hs-ind.connecting .bars i:nth-child(5){animation-delay:.4s}
+.hs-ind.problem { color:#fda4af; } .hs-ind.problem .bars i { background:#fb7185; }
+@keyframes hs-pulse { 0%,100% { height:6px } 50% { height:26px } }
+"""
 
 inject_css()
 st.markdown(_h('<div class="hs-eyebrow">HearSight</div><h1 class="hs-title" style="font-size:40px">Caption real-time</h1>'
@@ -94,37 +108,60 @@ if model is not None:
         mic.push(frames)          # hanya meneruskan audio; inferensi berjalan di thread terpisah
         return frames
 
-    left, right = st.columns([1, 1], vertical_alignment="center")
-    with left:
-        ctx = webrtc_streamer(
-            key=f"hearsight-mic-{'stun' if use_stun else 'local'}",
-            mode=WebRtcMode.SENDONLY,
-            queued_audio_frames_callback=on_audio,
-            media_stream_constraints={"video": False, "audio": True},
-            # STUN hanya dipakai untuk membantu koneksi browser-server; audio dan model tetap lokal.
-            rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}] if use_stun else []},
-            audio_receiver_size=1024,
-            async_processing=True,
-            video_html_attrs={"style": {"display": "none"}},
-        )
-    indicator_ph = right.empty()
-    # Panel "Select Device" bawaan streamlit-webrtc selalu menampilkan kotak pratinjau kamera.
-    # Aplikasi ini hanya memakai mikrofon, jadi kotak itu disembunyikan lewat skrip kecil.
+    ctx = webrtc_streamer(
+        key=f"hearsight-mic-{'stun' if use_stun else 'local'}",
+        mode=WebRtcMode.SENDONLY,
+        queued_audio_frames_callback=on_audio,
+        media_stream_constraints={"video": False, "audio": True},
+        # STUN hanya dipakai untuk membantu koneksi browser-server; audio dan model tetap lokal.
+        rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}] if use_stun else []},
+        audio_receiver_size=1024,
+        async_processing=True,
+        video_html_attrs={"style": {"display": "none"}},
+    )
+    indicator_ph = st.empty()
+    # Tampilan tombol bawaan streamlit-webrtc dirapikan lewat skrip kecil (komponennya berada di iframe yang sama origin):
+    #  - kotak pratinjau kamera di panel "Select Device" disembunyikan (aplikasi ini hanya memakai mikrofon)
+    #  - indikator audio ditampilkan tepat di sebelah tombol START, "Select Device" ada di pojok kanan
     components.html("""<script>
-    const hideCameraBox = () => {
-      for (const frame of window.parent.document.querySelectorAll("iframe")) {
+    const CSS = %s;
+    const hostDoc = window.parent.document;
+    const tick = () => {
+      let mirrored = false;
+      for (const frame of hostDoc.querySelectorAll("iframe")) {
         let doc; try { doc = frame.contentDocument; } catch (e) { continue; }
-        if (!doc) continue;
+        if (!doc || !doc.getElementById("root")) continue;
+        if (!doc.getElementById("hs-style")) {
+          const st = doc.createElement("style"); st.id = "hs-style"; st.textContent = CSS; doc.head.appendChild(st);
+        }
         for (const label of doc.querySelectorAll("label")) {
           if (label.textContent.trim() !== "Audio Input") continue;
           const form = label.closest(".MuiFormControl-root");
           const box = form && form.parentElement && form.parentElement.previousElementSibling;
           if (box) box.style.display = "none";
+          if (form && form.parentElement) form.parentElement.style.paddingTop = "24px";
+        }
+        const pick = [...doc.querySelectorAll("button")].find(b => b.textContent.trim().toLowerCase() === "select device");
+        const src = hostDoc.querySelector(".hs-ind-src");
+        if (pick && src) {
+          let box = doc.getElementById("hs-ind-mirror");
+          if (!box) {
+            box = doc.createElement("div"); box.id = "hs-ind-mirror";
+            box.style.cssText = "margin:0 auto 0 16px;display:flex;align-items:center";
+            pick.parentElement.insertBefore(box, pick);
+          }
+          if (box.innerHTML !== src.innerHTML) box.innerHTML = src.innerHTML;
+          mirrored = true;
         }
       }
+      let rule = hostDoc.getElementById("hs-hide-src");
+      if (mirrored && !rule) {
+        rule = hostDoc.createElement("style"); rule.id = "hs-hide-src"; rule.textContent = ".hs-ind-src{display:none}";
+        hostDoc.head.appendChild(rule);
+      }
     };
-    setInterval(hideCameraBox, 200);
-    </script>""", height=0)
+    setInterval(tick, 150);
+    </script>""" % json.dumps(INDICATOR_CSS_RAW), height=0)
     st.caption("Izinkan akses mikrofon di browser. Mikrofon hanya bisa dipakai lewat `localhost` atau HTTPS.")
 
 caption_ph, status_ph = st.empty(), st.empty()
@@ -148,22 +185,10 @@ def indicator(kind: str, text: str, level: float = 0.0) -> str:
     loud = min(level / 0.08, 1.0)                     # 0.08 RMS ~ bicara normal
     heights = [6 + int(30 * loud * f) if kind == "hearing" else 6 for f in BAR_FACTORS]
     bars = "".join(f'<i style="height:{h}px"></i>' for h in heights)
-    return _h(f'<div class="hs-ind {kind}"><div class="bars">{bars}</div><span>{text}</span></div>')
+    return _h(f'<div class="hs-ind-src"><div class="hs-ind {kind}"><div class="bars">{bars}</div><span>{text}</span></div></div>')
 
 
-INDICATOR_CSS = """<style>
-.hs-ind { display:flex; align-items:center; gap:12px; font-size:14px; color:#94a3b8; min-height:44px; }
-.hs-ind .bars { display:flex; align-items:center; gap:4px; height:40px; }
-.hs-ind .bars i { width:5px; border-radius:3px; background:#475569; transition:height .2s ease; }
-.hs-ind.hearing { color:#86efac; } .hs-ind.hearing .bars i { background:#4ade80; }
-.hs-ind.quiet { color:#cbd5e1; } .hs-ind.quiet .bars i { background:#64748b; }
-.hs-ind.connecting { color:#fcd34d; } .hs-ind.connecting .bars i { background:#fbbf24; animation:hs-pulse 1s ease-in-out infinite; }
-.hs-ind.connecting .bars i:nth-child(2){animation-delay:.1s} .hs-ind.connecting .bars i:nth-child(3){animation-delay:.2s}
-.hs-ind.connecting .bars i:nth-child(4){animation-delay:.3s} .hs-ind.connecting .bars i:nth-child(5){animation-delay:.4s}
-.hs-ind.problem { color:#fda4af; } .hs-ind.problem .bars i { background:#fb7185; }
-@keyframes hs-pulse { 0%,100% { height:6px } 50% { height:26px } }
-</style>"""
-st.markdown(INDICATOR_CSS, unsafe_allow_html=True)
+st.markdown(f"<style>{INDICATOR_CSS_RAW}</style>", unsafe_allow_html=True)
 if ctx is not None:
     indicator_ph.markdown(indicator("idle", "Mikrofon mati. Klik START."), unsafe_allow_html=True)
 
