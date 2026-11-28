@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HearSight</title>
+<style>
+  :root {
+    --bg: #0a1020; --panel: #0f1930; --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --partial: #7dd3fc;
+    --border: rgba(148,163,184,.25);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Source Sans Pro", "Segoe UI", system-ui, sans-serif; color: var(--text);
+    background: radial-gradient(900px 500px at 85% -10%, rgba(99,102,241,.18), transparent 60%), var(--bg);
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 24px 64px; }
+  .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .25em; font-size: 12px; text-transform: uppercase; }
+  h1 { font-size: 40px; margin: 18px 0 14px; letter-spacing: -.01em; }
+  .sub { color: var(--text); line-height: 1.7; font-size: 16px; max-width: 560px; margin: 0 0 28px; }
+  .sub .p { color: var(--partial); }
+
+  details.panel { border: 1px solid var(--border); border-radius: 12px; background: rgba(15,25,48,.5); margin-bottom: 20px; }
+  details.panel summary { cursor: pointer; padding: 14px 18px; font-size: 14px; list-style: none; }
+  details.panel summary::before { content: "›"; display: inline-block; margin-right: 10px; transition: transform .15s; }
+  details.panel[open] summary::before { transform: rotate(90deg); }
+  .panel-body { padding: 4px 18px 18px; display: grid; gap: 16px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  label.f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+  select, input[type=number] {
+    background: #0a1428; color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 10px; font: inherit; font-size: 14px; min-height: 38px;
+  }
+  select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .radio { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .radio label { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
+  .radio small { color: var(--muted); }
+  .note { color: var(--muted); font-size: 13px; }
+
+  .controls { display: flex; align-items: center; gap: 18px; margin: 4px 0 8px; min-height: 52px; flex-wrap: wrap; }
+  button.primary {
+    background: linear-gradient(95deg, #0ea5e9, #6366f1); color: #fff; border: none; border-radius: 12px;
+    font: inherit; font-weight: 700; font-size: 15px; padding: 11px 26px; cursor: pointer;
+    box-shadow: 0 10px 28px -12px rgba(56,189,248,.8); transition: transform .15s, opacity .15s; min-width: 96px;
+  }
+  button.primary:hover { transform: translateY(-1px); }
+  button.primary:disabled { opacity: .55; cursor: default; transform: none; }
+  button.primary.stop { background: linear-gradient(95deg, #f43f5e, #e11d48); box-shadow: 0 10px 28px -12px rgba(244,63,94,.8); }
+  button.ghost {
+    background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 12px;
+    font: inherit; font-weight: 600; padding: 9px 18px; cursor: pointer; margin-top: 14px;
+  }
+  button.ghost:hover { border-color: var(--accent); }
+
+  .ind { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); min-height: 44px; }
+  .ind .bars { display: flex; align-items: center; gap: 4px; height: 40px; }
+  .ind .bars i { width: 5px; height: 6px; border-radius: 3px; background: #475569; transition: height .12s ease; }
+  .ind.hearing { color: #86efac; } .ind.hearing .bars i { background: #4ade80; }
+  .ind.quiet { color: #cbd5e1; } .ind.quiet .bars i { background: #64748b; }
+  .ind.connecting { color: #fcd34d; } .ind.connecting .bars i { background: #fbbf24; animation: pulse 1s ease-in-out infinite; }
+  .ind.connecting .bars i:nth-child(2) { animation-delay: .1s } .ind.connecting .bars i:nth-child(3) { animation-delay: .2s }
+  .ind.connecting .bars i:nth-child(4) { animation-delay: .3s } .ind.connecting .bars i:nth-child(5) { animation-delay: .4s }
+  .ind.problem { color: #fda4af; } .ind.problem .bars i { background: #fb7185; }
+  @keyframes pulse { 0%, 100% { height: 6px } 50% { height: 26px } }
+
+  .device { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .device select { max-width: 280px; }
+
+  .hint { color: var(--muted); font-size: 13px; margin: 10px 0 18px; }
+  code { font-family: ui-monospace, Consolas, monospace; background: rgba(148,163,184,.12); padding: 1px 6px; border-radius: 4px; color: #86efac; font-size: 12px; }
+
+  .card {
+    border: 1px solid rgba(56,189,248,.35); border-radius: 22px; padding: 30px; min-height: 190px; max-height: 55vh; overflow-y: auto;
+    background: linear-gradient(160deg, #132747, #0c1730); box-shadow: 0 30px 60px -30px rgba(56,189,248,.35);
+    font-size: 28px; line-height: 1.5; color: #f8fafc;
+  }
+  .card .partial { color: var(--partial); }
+  .card .hintText { color: var(--muted); font-size: 18px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+  .tag { background: #172036; border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+  .error { background: rgba(244,63,94,.12); border: 1px solid rgba(244,63,94,.4); color: #fecdd3; border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; font-size: 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">HearSight</div>
+  <h1>Caption real-time</h1>
+  <p class="sub">Klik START lalu bicara. Teks <span class="p">sementara</span> berubah saat kamu berbicara, lalu menjadi teks <b>final</b>
+    setelah ada jeda. Semua proses berjalan lokal di komputer ini, tanpa API eksternal.</p>
+
+  <div id="error" class="error" hidden></div>
+
+  <details class="panel">
+    <summary>Pengaturan</summary>
+    <div class="panel-body">
+      <div class="radio" id="profiles"></div>
+      <div class="grid">
+        <label class="f">Model <select id="model"></select></label>
+        <label class="f">Ukuran chunk (detik)
+          <select id="chunk"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+        <label class="f">Perangkat komputasi
+          <select id="compute"><option value="auto">auto</option><option value="cuda">cuda (GPU)</option><option value="cpu">cpu</option></select></label>
+      </div>
+      <div class="grid">
+        <label class="f">Ambang hening (RMS) <input id="silence" type="number" min="0.001" max="0.1" step="0.001"></label>
+        <label class="f">Min. commit (detik) <input id="commit" type="number" min="1" max="20" step="0.5"></label>
+        <label class="f">Maks. buffer (detik) <input id="buffer" type="number" min="5" max="40" step="1"></label>
+      </div>
+      <div class="note">Auto = GPU bila ada, otomatis pindah ke CPU. Setelan hanya berlaku untuk sesi berikutnya.</div>
+    </div>
+  </details>
+
+  <div class="controls">
+    <button id="btn" class="primary">START</button>
+    <div id="ind" class="ind idle">
+      <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
+      <span id="indText">Mikrofon mati. Klik START.</span>
+    </div>
+    <label class="device">Perangkat audio
+      <select id="device"><option value="">Perangkat default</option></select>
+    </label>
+  </div>
+  <p class="hint">Izinkan akses mikrofon di browser. Mikrofon hanya bisa dipakai lewat <code>localhost</code> atau HTTPS.</p>
+
+  <div id="caption" class="card"><span class="hintText">Caption akan muncul di sini.</span></div>
+  <div id="tags" class="tags"></div>
+  <button id="dl" class="ghost" hidden>Unduh transkrip (.txt)</button>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const BAR = [0.55, 0.85, 1.0, 0.8, 0.6];
+
+let cfg = null, profile = null;
+let ws = null, ctx = null, stream = null, node = null;
+let state = "idle";                       // idle | connecting | running | stopping
+let level = 0, lastAudio = 0, startedAt = 0, finalText = "", noAudioTimer = null;
+
+// ---------------------------------------------------------------- tampilan
+function setInd(kind, text, lvl = 0) {
+  $("ind").className = "ind " + kind;
+  $("indText").textContent = text;
+  const loud = Math.min(lvl / 0.08, 1);
+  document.querySelectorAll("#ind .bars i").forEach((el, i) => {
+    el.style.height = kind === "hearing" ? (6 + Math.round(30 * loud * BAR[i])) + "px" : "";
+  });
+}
+function showError(msg) { $("error").textContent = msg; $("error").hidden = !msg; }
+function setCaption(committed, partial, placeholder) {
+  const el = $("caption");
+  if (!committed && !partial) { el.innerHTML = `<span class="hintText">${esc(placeholder || "")}</span>`; return; }
+  el.innerHTML = esc(committed) + (partial ? ` <span class="partial">${esc(partial)}</span>` : "");
+  el.scrollTop = el.scrollHeight;
+}
+function setTags(items) { $("tags").innerHTML = items.map(t => `<span class="tag">${esc(t)}</span>`).join(""); }
+const fmt = (v, d = 2, unit = " s") => v == null ? "-" : v.toFixed(d) + unit;
+
+// ---------------------------------------------------------------- konfigurasi
+async function init() {
+  cfg = await (await fetch("/api/config")).json();
+  $("model").innerHTML = cfg.models.map(m => `<option value="${esc(m.value)}">${esc(m.label)}</option>`).join("");
+  $("model").value = cfg.default_model;
+  $("silence").value = cfg.silence;
+  $("profiles").innerHTML = cfg.profiles.map((p, i) =>
+    `<label><input type="radio" name="profile" value="${p.id}" ${i === 0 ? "checked" : ""}> <span>${esc(p.label)} <small>(${esc(p.note)})</small></span></label>`).join("");
+  document.querySelectorAll("input[name=profile]").forEach(r => r.addEventListener("change", () => applyProfile(r.value)));
+  applyProfile(cfg.profiles[0].id);
+  if (!cfg.has_asr) showError("faster-whisper belum terpasang. Jalankan pip install -r requirements.txt lalu mulai ulang server.");
+  await refreshDevices();
+}
+function applyProfile(id) {
+  profile = cfg.profiles.find(p => p.id === id);
+  $("chunk").value = String(profile.chunk);
+  $("commit").value = profile.commit;
+  $("buffer").value = profile.buffer;
+}
+
+// ---------------------------------------------------------------- perangkat audio
+async function refreshDevices(keep) {
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+  const cur = keep ?? $("device").value;
+  $("device").innerHTML = `<option value="">Perangkat default</option>` +
+    devs.filter(d => d.deviceId && d.deviceId !== "default" && d.deviceId !== "communications")
+        .map(d => `<option value="${esc(d.deviceId)}">${esc(d.label || "Mikrofon " + d.deviceId.slice(0, 6))}</option>`).join("");
+  if ([...$("device").options].some(o => o.value === cur)) $("device").value = cur;
+}
+$("device").addEventListener("focus", async () => {          // label perangkat baru tersedia setelah izin mikrofon diberikan
+  const devs = await navigator.mediaDevices.enumerateDevices();
+  if (devs.some(d => d.kind === "audioinput" && !d.label)) {
+    try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); await refreshDevices(); } catch (e) { /* izin ditolak */ }
+  }
+});
+navigator.mediaDevices.addEventListener?.("devicechange", () => { if (state === "idle") refreshDevices(); });
+
+// ---------------------------------------------------------------- sesi
+function setState(s) {
+  state = s;
+  const b = $("btn");
+  b.disabled = s === "connecting" || s === "stopping";
+  b.textContent = s === "running" ? "STOP" : "START";
+  b.classList.toggle("stop", s === "running");
+  $("device").disabled = s !== "idle";
+}
+
+function start() {
+  showError(""); $("dl").hidden = true; setTags([]); finalText = ""; level = 0;
+  setCaption("", "", "Menyiapkan…");
+  setState("connecting"); setInd("connecting", "Menghubungkan ke server…");
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => ws.send(JSON.stringify({
+    type: "start", model: $("model").value, model_label: $("model").selectedOptions[0].textContent, device: $("compute").value,
+    chunk: parseFloat($("chunk").value), commit: parseFloat($("commit").value), buffer: parseFloat($("buffer").value),
+    silence: parseFloat($("silence").value), fast: profile.fast,
+  }));
+  ws.onmessage = onMessage;
+  ws.onerror = () => fail("Tidak bisa terhubung ke server. Pastikan server.py masih berjalan.");
+  ws.onclose = () => { if (state === "running" || state === "connecting") fail("Koneksi ke server terputus."); };
+}
+
+async function onMessage(ev) {
+  const m = JSON.parse(ev.data);
+  if (m.type === "status") setInd("connecting", m.text);
+  else if (m.type === "error") fail(m.message);
+  else if (m.type === "ready") {
+    try { await startMic(); } catch (e) { fail("Mikrofon tidak bisa dibuka: " + (e.message || e)); return; }
+    setState("running"); startedAt = performance.now(); lastAudio = 0;
+    setInd("connecting", "Menunggu audio dari mikrofon…");
+    setCaption("", "", "Mendengarkan…");
+    noAudioTimer = setInterval(checkAudio, 500);
+  } else if (m.type === "caption") {
+    if (state !== "running") return;
+    finalText = (m.committed + " " + m.partial).trim();
+    setCaption(m.committed, m.partial, "Mendengarkan…");
+    setTags(["Status: Mendengarkan", "Latensi: " + fmt(m.latency), "Audio: " + fmt(m.audio_sec, 1), "Antrean: " + fmt(m.backlog, 1)]);
+  } else if (m.type === "summary") {
+    setState("idle"); setInd("idle", "Mikrofon mati. Klik START.");
+    setCaption(m.text, "", "Tidak ada ucapan yang terdeteksi.");
+    const t = [`${m.model} · ${m.device} · chunk ${m.chunk} s`, "Durasi: " + fmt(m.audio_sec, 1)];
+    if (m.rtf != null) t.push("RTF: " + fmt(m.rtf, 2, ""), "Latensi/update: " + fmt(m.infer_mean), "Kata pertama: " + fmt(m.first_word), "Lag: " + m.lag_pct.toFixed(0) + "%");
+    setTags(t);
+    finalText = m.text; $("dl").hidden = !m.text;
+    if (ws) { const w = ws; ws = null; w.onclose = null; w.close(); }
+  }
+}
+
+async function startMic() {
+  const id = $("device").value;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: id ? { deviceId: { exact: id }, channelCount: 1 } : { channelCount: 1 } });
+  await refreshDevices(id);                                  // label perangkat sekarang tersedia
+  ctx = new AudioContext();
+  await ctx.audioWorklet.addModule("/static/worklet.js");
+  node = new AudioWorkletNode(ctx, "downsampler");
+  node.port.onmessage = e => {
+    lastAudio = performance.now();
+    level = Math.max(e.data.rms, level * 0.9);
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(e.data.pcm);
+    const thr = parseFloat($("silence").value);
+    if (state === "running") level >= thr ? setInd("hearing", "Suara tertangkap", level) : setInd("quiet", "Mikrofon aktif, belum ada suara");
+  };
+  ctx.createMediaStreamSource(stream).connect(node);
+}
+
+function checkAudio() {
+  if (state !== "running") return;
+  if (!lastAudio && performance.now() - startedAt > 4000) setInd("problem", "Belum ada audio masuk. Cek perangkat audio yang dipilih.");
+}
+
+function stopMic() {
+  clearInterval(noAudioTimer);
+  try { node && node.disconnect(); } catch (e) {}
+  stream && stream.getTracks().forEach(t => t.stop());
+  ctx && ctx.close().catch(() => {});
+  node = stream = ctx = null;
+}
+
+function stop() {
+  setState("stopping"); setInd("connecting", "Memproses sisa audio…");
+  stopMic();
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "stop" }));
+  else fail("Koneksi ke server terputus.");
+}
+
+function fail(msg) {
+  stopMic();
+  if (ws) { const w = ws; ws = null; w.onclose = null; w.close(); }
+  setState("idle"); setInd("problem", "Berhenti karena ada masalah."); showError(msg);
+  setCaption(finalText, "", "Caption akan muncul di sini.");
+}
+
+$("btn").addEventListener("click", () => state === "idle" ? start() : state === "running" ? stop() : null);
+$("dl").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([finalText], { type: "text/plain" }));
+  a.download = "hearsight_transkrip.txt"; a.click(); URL.revokeObjectURL(a.href);
+});
+
+init().catch(e => showError("Gagal memuat konfigurasi: " + e));
+</script>
+</body>
+</html>

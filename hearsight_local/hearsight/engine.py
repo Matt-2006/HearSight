@@ -17,8 +17,8 @@ import numpy as np
 
 SAMPLE_RATE = 16000
 SILENCE_RMS = 0.01
-MIN_COMMIT_SEC = 3.0      # makin kecil = teks cepat jadi final, buffer pendek, inferensi lebih ringan
-MAX_BUFFER_SEC = 8.0
+MIN_COMMIT_SEC = 6.0      # buffer minimal sebelum boleh dikunci saat ada jeda (setelan eksperimen)
+MAX_BUFFER_SEC = 15.0     # batas keras, buffer dikunci paksa
 
 
 def has_faster_whisper() -> bool:
@@ -82,7 +82,11 @@ def speech_onset(audio: np.ndarray, threshold: float = SILENCE_RMS, win: float =
 # ----------------------------------------------------------------------------- engine
 class StreamingASR:
     def __init__(self, model, language: str = "id", silence_rms: float = SILENCE_RMS,
-                 min_commit_sec: float = MIN_COMMIT_SEC, max_buffer_sec: float = MAX_BUFFER_SEC):
+                 min_commit_sec: float = MIN_COMMIT_SEC, max_buffer_sec: float = MAX_BUFFER_SEC,
+                 fast: bool = False):
+        # fast=True: decoding lebih ringan (tanpa timestamp, prompt pendek) untuk latensi lebih rendah.
+        # fast=False: sama persis dengan setelan eksperimen di notebook.
+        self.fast = fast
         self.model, self.language = model, language
         self.silence_rms, self.min_commit_sec, self.max_buffer_sec = silence_rms, min_commit_sec, max_buffer_sec
         self.reset()
@@ -96,11 +100,11 @@ class StreamingASR:
         self.buffer = np.concatenate([self.buffer, chunk.astype(np.float32)])
 
     def _transcribe(self) -> str:
-        prompt = self.committed_text[-80:] if self.committed_text else None
+        prompt = self.committed_text[-(80 if self.fast else 200):] if self.committed_text else None
+        extra = dict(without_timestamps=True, best_of=1) if self.fast else {}
         segments, _ = self.model.transcribe(
             self.buffer, language=self.language, beam_size=1, temperature=0.0,
-            condition_on_previous_text=False, initial_prompt=prompt,
-            without_timestamps=True, best_of=1, vad_filter=False,
+            condition_on_previous_text=False, initial_prompt=prompt, **extra,
         )
         return "".join(seg.text for seg in segments).strip()
 
