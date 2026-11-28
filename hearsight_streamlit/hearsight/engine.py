@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import math
+import os
 import time
 from dataclasses import dataclass, field
 
@@ -16,8 +17,8 @@ import numpy as np
 
 SAMPLE_RATE = 16000
 SILENCE_RMS = 0.01
-MIN_COMMIT_SEC = 6.0
-MAX_BUFFER_SEC = 15.0
+MIN_COMMIT_SEC = 3.0      # makin kecil = teks cepat jadi final, buffer pendek, inferensi lebih ringan
+MAX_BUFFER_SEC = 8.0
 
 
 def has_faster_whisper() -> bool:
@@ -42,7 +43,8 @@ def load_model(model_path: str = "small", device: str = "auto"):
     last_err = None
     for dev, compute in attempts:
         try:
-            model = WhisperModel(model_path, device=dev, compute_type=compute)
+            model = WhisperModel(model_path, device=dev, compute_type=compute,
+                                 cpu_threads=min(os.cpu_count() or 4, 8))
             list(model.transcribe(np.zeros(SAMPLE_RATE, dtype=np.float32), language="id")[0])  # warm-up
             return model, dev, compute
         except Exception as e:  # noqa: BLE001 - error CUDA kadang baru muncul saat transcribe pertama
@@ -94,10 +96,11 @@ class StreamingASR:
         self.buffer = np.concatenate([self.buffer, chunk.astype(np.float32)])
 
     def _transcribe(self) -> str:
-        prompt = self.committed_text[-200:] if self.committed_text else None
+        prompt = self.committed_text[-80:] if self.committed_text else None
         segments, _ = self.model.transcribe(
             self.buffer, language=self.language, beam_size=1, temperature=0.0,
             condition_on_previous_text=False, initial_prompt=prompt,
+            without_timestamps=True, best_of=1, vad_filter=False,
         )
         return "".join(seg.text for seg in segments).strip()
 

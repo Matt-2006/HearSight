@@ -63,14 +63,14 @@ def get_model(path: str, device: str):
 
 # ------------------------------------------------------------------ pengaturan
 ft = find_finetuned()
-options = {"Pretrained · Whisper small": "small"}
+options = {"Pretrained · Whisper tiny (tercepat)": "tiny", "Pretrained · Whisper base": "base", "Pretrained · Whisper small": "small"}
 if ft:
     options[f"Fine-tuned · {ft.name}"] = str(ft)
 
 with st.expander("Pengaturan"):
     c1, c2, c3 = st.columns([1.4, 1, 1])
-    model_label = c1.selectbox("Model", list(options), index=len(options) - 1)
-    chunk_s = c2.select_slider("Ukuran chunk (detik)", options=[0.5, 1.0, 2.0], value=1.0)
+    model_label = c1.selectbox("Model", list(options), index=len(options) - 1 if ft else 1)
+    chunk_s = c2.select_slider("Ukuran chunk (detik)", options=[0.25, 0.5, 1.0, 2.0], value=0.5)
     device = c3.selectbox("Perangkat", ["auto", "cuda", "cpu"], help="auto = GPU bila ada, otomatis pindah ke CPU.")
     if not ft:
         st.caption("Salin folder model hasil fine-tuning (`ct2-small-id`) ke folder `models/` agar muncul sebagai pilihan.")
@@ -226,7 +226,7 @@ if ctx is not None:
             indicator_ph.markdown(indicator("problem" if slow else "connecting",
                                             "Koneksi lambat. Cek izin mikrofon, firewall, atau aktifkan STUN di Pengaturan." if slow
                                             else "Menghubungkan ke mikrofon…"), unsafe_allow_html=True)
-            time.sleep(0.25)
+            time.sleep(0.1)
             continue
         snap = mic.snapshot()
         if not snap["receiving"]:
@@ -239,7 +239,7 @@ if ctx is not None:
         else:
             indicator_ph.markdown(indicator("quiet", "Mikrofon aktif, belum ada suara"), unsafe_allow_html=True)
         show_live(snap, "Mendengarkan")
-        time.sleep(0.25)
+        time.sleep(0.1)
     if ctx is not None:
         indicator_ph.markdown(indicator("idle", "Mikrofon mati. Klik START."), unsafe_allow_html=True)
     if mic.active:                                    # STOP ditekan: proses sisa audio, simpan hasil
