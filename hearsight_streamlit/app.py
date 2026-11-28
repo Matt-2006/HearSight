@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import streamlit as st  # noqa: E402
+import streamlit.components.v1 as components  # noqa: E402
 
 st.set_page_config(page_title="HearSight", page_icon="🎧", layout="centered", initial_sidebar_state="collapsed")
 
@@ -59,6 +60,8 @@ with st.expander("Pengaturan"):
     device = c3.selectbox("Perangkat", ["auto", "cuda", "cpu"], help="auto = GPU bila ada, otomatis pindah ke CPU.")
     if not ft:
         st.caption("Salin folder model hasil fine-tuning (`ct2-small-id`) ke folder `models/` agar muncul sebagai pilihan.")
+    use_stun = st.checkbox("Pakai server STUN (disarankan; matikan jika tanpa internet)", value=True,
+                           help="Membantu koneksi WebRTC antara browser dan aplikasi. Audio tidak dikirim ke luar komputer.")
     a, b, d = st.columns(3)
     silence = a.number_input("Ambang hening (RMS)", 0.001, 0.1, engine.SILENCE_RMS, 0.001, format="%.3f")
     min_commit = b.number_input("Min. commit (detik)", 1.0, 20.0, engine.MIN_COMMIT_SEC, 0.5)
@@ -91,15 +94,37 @@ if model is not None:
         mic.push(frames)          # hanya meneruskan audio; inferensi berjalan di thread terpisah
         return frames
 
-    ctx = webrtc_streamer(
-        key="hearsight-mic",
-        mode=WebRtcMode.SENDONLY,
-        queued_audio_frames_callback=on_audio,
-        media_stream_constraints={"video": False, "audio": True},
-        rtc_configuration={"iceServers": []},        # koneksi lokal, tanpa server STUN
-        audio_receiver_size=1024,
-        async_processing=True,
-    )
+    left, right = st.columns([1, 1], vertical_alignment="center")
+    with left:
+        ctx = webrtc_streamer(
+            key=f"hearsight-mic-{'stun' if use_stun else 'local'}",
+            mode=WebRtcMode.SENDONLY,
+            queued_audio_frames_callback=on_audio,
+            media_stream_constraints={"video": False, "audio": True},
+            # STUN hanya dipakai untuk membantu koneksi browser-server; audio dan model tetap lokal.
+            rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}] if use_stun else []},
+            audio_receiver_size=1024,
+            async_processing=True,
+            video_html_attrs={"style": {"display": "none"}},
+        )
+    indicator_ph = right.empty()
+    # Panel "Select Device" bawaan streamlit-webrtc selalu menampilkan kotak pratinjau kamera.
+    # Aplikasi ini hanya memakai mikrofon, jadi kotak itu disembunyikan lewat skrip kecil.
+    components.html("""<script>
+    const hideCameraBox = () => {
+      for (const frame of window.parent.document.querySelectorAll("iframe")) {
+        let doc; try { doc = frame.contentDocument; } catch (e) { continue; }
+        if (!doc) continue;
+        for (const label of doc.querySelectorAll("label")) {
+          if (label.textContent.trim() !== "Audio Input") continue;
+          const form = label.closest(".MuiFormControl-root");
+          const box = form && form.parentElement && form.parentElement.previousElementSibling;
+          if (box) box.style.display = "none";
+        }
+      }
+    };
+    setInterval(hideCameraBox, 200);
+    </script>""", height=0)
     st.caption("Izinkan akses mikrofon di browser. Mikrofon hanya bisa dipakai lewat `localhost` atau HTTPS.")
 
 caption_ph, status_ph = st.empty(), st.empty()
@@ -115,15 +140,63 @@ def show_live(snap, status):
                             f"Antrean: {snap['backlog_sec']:.1f} s"), unsafe_allow_html=True)
 
 
+BAR_FACTORS = [0.55, 0.85, 1.0, 0.8, 0.6]
+
+
+def indicator(kind: str, text: str, level: float = 0.0) -> str:
+    """Animasi kecil di samping tombol START: batang suara + keterangan apakah audio tertangkap."""
+    loud = min(level / 0.08, 1.0)                     # 0.08 RMS ~ bicara normal
+    heights = [6 + int(30 * loud * f) if kind == "hearing" else 6 for f in BAR_FACTORS]
+    bars = "".join(f'<i style="height:{h}px"></i>' for h in heights)
+    return _h(f'<div class="hs-ind {kind}"><div class="bars">{bars}</div><span>{text}</span></div>')
+
+
+INDICATOR_CSS = """<style>
+.hs-ind { display:flex; align-items:center; gap:12px; font-size:14px; color:#94a3b8; min-height:44px; }
+.hs-ind .bars { display:flex; align-items:center; gap:4px; height:40px; }
+.hs-ind .bars i { width:5px; border-radius:3px; background:#475569; transition:height .2s ease; }
+.hs-ind.hearing { color:#86efac; } .hs-ind.hearing .bars i { background:#4ade80; }
+.hs-ind.quiet { color:#cbd5e1; } .hs-ind.quiet .bars i { background:#64748b; }
+.hs-ind.connecting { color:#fcd34d; } .hs-ind.connecting .bars i { background:#fbbf24; animation:hs-pulse 1s ease-in-out infinite; }
+.hs-ind.connecting .bars i:nth-child(2){animation-delay:.1s} .hs-ind.connecting .bars i:nth-child(3){animation-delay:.2s}
+.hs-ind.connecting .bars i:nth-child(4){animation-delay:.3s} .hs-ind.connecting .bars i:nth-child(5){animation-delay:.4s}
+.hs-ind.problem { color:#fda4af; } .hs-ind.problem .bars i { background:#fb7185; }
+@keyframes hs-pulse { 0%,100% { height:6px } 50% { height:26px } }
+</style>"""
+st.markdown(INDICATOR_CSS, unsafe_allow_html=True)
+if ctx is not None:
+    indicator_ph.markdown(indicator("idle", "Mikrofon mati. Klik START."), unsafe_allow_html=True)
+
 # ------------------------------------------------------------------ jalankan sesi
 if ctx is not None:
-    if ctx.state.playing and not mic.active:
-        mic.begin(engine.StreamingASR(model, silence_rms=silence, min_commit_sec=min_commit, max_buffer_sec=max_buf), chunk_s)
-        st.session_state.pop("last", None)           # sesi baru: buang ringkasan lama
-        st.session_state["meta"] = dict(chunk=chunk_s, model=model_label, device=f"{dev_used} · {compute}")
-    while ctx.state.playing and mic.active:
-        show_live(mic.snapshot(), "Mendengarkan")
+    waiting_since = time.perf_counter()
+    while ctx.state.signalling or ctx.state.playing:
+        if ctx.state.playing and not mic.active:
+            mic.begin(engine.StreamingASR(model, silence_rms=silence, min_commit_sec=min_commit, max_buffer_sec=max_buf), chunk_s)
+            st.session_state.pop("last", None)       # sesi baru: buang ringkasan lama
+            st.session_state["meta"] = dict(chunk=chunk_s, model=model_label, device=f"{dev_used} · {compute}")
+            waiting_since = time.perf_counter()
+        if not ctx.state.playing:                    # masih menyambung ke browser
+            slow = time.perf_counter() - waiting_since > 8
+            indicator_ph.markdown(indicator("problem" if slow else "connecting",
+                                            "Koneksi lambat. Cek izin mikrofon, firewall, atau aktifkan STUN di Pengaturan." if slow
+                                            else "Menghubungkan ke mikrofon…"), unsafe_allow_html=True)
+            time.sleep(0.25)
+            continue
+        snap = mic.snapshot()
+        if not snap["receiving"]:
+            slow = time.perf_counter() - waiting_since > 5
+            indicator_ph.markdown(indicator("problem" if slow else "connecting",
+                                            "Belum ada audio masuk. Cek mikrofon yang dipilih di Select Device." if slow
+                                            else "Menunggu audio dari mikrofon…"), unsafe_allow_html=True)
+        elif snap["level"] >= silence:
+            indicator_ph.markdown(indicator("hearing", "Suara tertangkap", snap["level"]), unsafe_allow_html=True)
+        else:
+            indicator_ph.markdown(indicator("quiet", "Mikrofon aktif, belum ada suara"), unsafe_allow_html=True)
+        show_live(snap, "Mendengarkan")
         time.sleep(0.25)
+    if ctx is not None:
+        indicator_ph.markdown(indicator("idle", "Mikrofon mati. Klik START."), unsafe_allow_html=True)
     if mic.active:                                    # STOP ditekan: proses sisa audio, simpan hasil
         snap = mic.end()
         if snap["steps"]:

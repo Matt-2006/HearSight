@@ -38,6 +38,9 @@ class MicSession:
         self._onset: float | None = None
         self._steps: list[dict] = []
         self._resampler = None
+        self._level = 0.0           # tingkat suara terakhir (RMS, dihaluskan)
+        self._last_push = 0.0       # waktu terakhir audio masuk
+        self._blocks = 0            # jumlah blok audio yang sudah masuk
 
     def begin(self, asr: StreamingASR, chunk_s: float) -> None:
         """Mulai sesi baru dengan engine `asr`. Sesi yang masih berjalan dihentikan dulu."""
@@ -89,6 +92,9 @@ class MicSession:
             return
         block = np.concatenate(blocks)
         with self._lock:
+            self._level = max(rms(block), self._level * 0.9)    # naik cepat, turun pelan
+            self._last_push = time.perf_counter()
+            self._blocks += 1
             if self._onset is None and self._asr is not None and rms(block) >= self._asr.silence_rms:
                 self._onset = self._received / SAMPLE_RATE
             self._received += len(block)
@@ -136,4 +142,7 @@ class MicSession:
                 onset=self._onset or 0.0,
                 text=self._asr.full_text() if self._asr is not None else "",
                 backlog_sec=self._pending_n / SAMPLE_RATE,
+                level=self._level,
+                receiving=self._blocks > 0 and time.perf_counter() - self._last_push < 1.0,
+                blocks=self._blocks,
             )
