@@ -1,0 +1,9 @@
+{
+  "name": "finetuned",
+  "model": "/content/drive/MyDrive/hearsight_outputs/models/ct2-small-id",
+  "mean_WER": 25.613,
+  "mean_RTF": 0.167,
+  "mean_first_word_latency": 1.264,
+  "quick_test": false,
+  "chunk": 1.0
+}

@@ -1,0 +1,3 @@
+model,WER_%
+pretrained,18.08
+fine-tuned,14.82

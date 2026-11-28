@@ -1,0 +1,4 @@
+split,utterances,hours,mean_duration_s,mean_words,mean_words_per_sec,vocab_size,oov_vs_train_%
+train,2579,9.09,12.69,18.9,1.53,6463,0.0
+dev,350,1.16,11.92,18.5,1.57,1408,14.39
+test,687,2.37,12.4,19.4,1.59,2526,13.57

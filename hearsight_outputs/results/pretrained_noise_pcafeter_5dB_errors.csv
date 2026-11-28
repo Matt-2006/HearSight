@@ -1,0 +1,181 @@
+file,reference_words,system_words,error_type
+5392152888261713378.wav,strategi,strataki,Substitution
+5392152888261713378.wav,terbukti,terbesar,Substitution
+5392152888261713378.wav,sipil,ciklin,Substitution
+5392152888261713378.wav,selama,selamat,Substitution
+5392152888261713378.wav,abad,apa,Substitution
+10384891195856777347.wav,menulis,menunis,Substitution
+10918619591508455411.wav,rautan,rawutan,Substitution
+3719453878254716568.wav,perilaku termal,prilaku thermal,Substitution
+3719453878254716568.wav,konstan,constant,Substitution
+3719453878254716568.wav,dalam,,Deletion
+3719453878254716568.wav,tanah,jantanan,Substitution
+3719453878254716568.wav,glen,glyn,Substitution
+3719453878254716568.wav,astrogeology,astrogeologi,Substitution
+3719453878254716568.wav,,dan,Insertion
+3719453878254716568.wav,yang berlokasi,memberi lokasi,Substitution
+3719453878254716568.wav,,vlac,Insertion
+3719453878254716568.wav,flagstaff,staff,Substitution
+6666193559032398371.wav,,mata,Insertion
+6666193559032398371.wav,matahari,hari,Substitution
+6666193559032398371.wav,fotosintesis,fotosyntesis,Substitution
+6666193559032398371.wav,berteduh,bertedup,Substitution
+7231060289037079132.wav,,mata,Insertion
+7231060289037079132.wav,matahari melalui,hari mengalir,Substitution
+7231060289037079132.wav,berteduh,bertumbuh,Substitution
+8404214856585170032.wav,tumbuhan,pembuhan,Substitution
+8404214856585170032.wav,,di,Insertion
+8404214856585170032.wav,dari matahari melalui,mata hari memiliki,Substitution
+8404214856585170032.wav,berteduh,bertedus,Substitution
+1689522643535069084.wav,berupa,berubah,Substitution
+1689522643535069084.wav,,di,Insertion
+1689522643535069084.wav,yang dipenuhi keluarga,penting luar biasa,Substitution
+1689522643535069084.wav,toko toko,fotokom yang,Substitution
+1689522643535069084.wav,berjajar,berjujur,Substitution
+1689522643535069084.wav,tepi,depan,Substitution
+1689522643535069084.wav,berenang di,berdekatan misalnya,Substitution
+1689522643535069084.wav,sini,,Deletion
+14222706863466189753.wav,sains,stain,Substitution
+2190707925816107011.wav,terhadap,tradus,Substitution
+2190707925816107011.wav,psikologi,psikodongi,Substitution
+9733951547362904566.wav,mudah,muda,Substitution
+10754822093409141860.wav,faktanya,katanya,Substitution
+10754822093409141860.wav,seseorang,seorang,Substitution
+10754822093409141860.wav,,kuah,Insertion
+10754822093409141860.wav,gua kondisinya,kalau sebenarnya,Substitution
+14397271616842840513.wav,dari dua,garis 2,Substitution
+14397271616842840513.wav,periodik,periode,Substitution
+17476279973670140232.wav,tak,tidak,Substitution
+17476279973670140232.wav,langit,manis,Substitution
+17476279973670140232.wav,pegunungan,pukulangan,Substitution
+17476279973670140232.wav,sekelilingnya,sekolahnya,Substitution
+17476279973670140232.wav,hanya sedikit sekali yang dapat dilihat atau didengar dari dalam gua ini,,Deletion
+316355196094816047.wav,mengalir,mengundur,Substitution
+316355196094816047.wav,sungai ke samudra,sunyi terasa mudra,Substitution
+316355196094816047.wav,samudra,,Deletion
+316355196094816047.wav,planet,pelanuk,Substitution
+316355196094816047.wav,amazon,aman,Substitution
+9781074087168682033.wav,persen,,Deletion
+9781074087168682033.wav,mengalir,ngakir,Substitution
+9781074087168682033.wav,ke samudra,kesambungan sanggung,Substitution
+9781074087168682033.wav,samudra,,Deletion
+9781074087168682033.wav,planet,latihan,Substitution
+9781074087168682033.wav,amazon,amazur,Substitution
+958117066164335033.wav,amazon,kamajul,Substitution
+16656803943811791020.wav,pengeluaran dana bantuan,mengeluaran dan abaduan,Substitution
+16656803943811791020.wav,pasca badai,paskabadaikat trina,Substitution
+16656803943811791020.wav,katrina,,Deletion
+16656803943811791020.wav,bush,bus,Substitution
+16916150508003045442.wav,cokelat,coklat,Substitution
+16916150508003045442.wav,belgia jus,begia jusbua,Substitution
+16916150508003045442.wav,buah,,Deletion
+16916150508003045442.wav,lezat,musat,Substitution
+14836177243314214751.wav,cokelat,coklat,Substitution
+14836177243314214751.wav,jus buah,justru bahwa,Substitution
+1790442846498140835.wav,mendengar,mendukung,Substitution
+1790442846498140835.wav,berkidah tentang,pergi dah,Substitution
+1790442846498140835.wav,tentang suara dan cahaya bak sebuah dongeng,,Deletion
+10894766577538776083.wav,,seperti,Insertion
+10894766577538776083.wav,sepertiga,gans,Substitution
+10894766577538776083.wav,horizontal lihat,kerizontal iak,Substitution
+9026685923442038332.wav,rumah sakit,mereka berhasil,Substitution
+9026685923442038332.wav,telah,,Deletion
+9026685923442038332.wav,pengendalian,mengendali,Substitution
+9026685923442038332.wav,mencegah,menjaga,Substitution
+9026685923442038332.wav,menulari,menelari,Substitution
+15306121865536355395.wav,abad,abat,Substitution
+15306121865536355395.wav,ke,,Deletion
+15306121865536355395.wav,tersembunyi,tersembui,Substitution
+3769303956492072764.wav,,peneliti,Insertion
+3769303956492072764.wav,penelitian,yang,Substitution
+3769303956492072764.wav,,kena,Insertion
+3769303956492072764.wav,genetik tersembunyi dan terungkap,tip tersempurna dengan perungkap,Substitution
+2614603633971776762.wav,pengumuman,pengeman,Substitution
+2614603633971776762.wav,trump,terang,Substitution
+2614603633971776762.wav,telepon,telefon,Substitution
+2614603633971776762.wav,recep tayyip,receptorik erdogan,Substitution
+2614603633971776762.wav,erdoäÿan,,Deletion
+2465918464848656387.wav,pengumuman,tungguman,Substitution
+2465918464848656387.wav,trump,tram,Substitution
+2465918464848656387.wav,percakapan telepon,persakapan telefon,Substitution
+2465918464848656387.wav,turki recep tayyip,tigi reservatulit erdogan,Substitution
+2465918464848656387.wav,erdoäÿan,,Deletion
+2484942875152832429.wav,trump,tram,Substitution
+2484942875152832429.wav,turki recep tayyip erdoäÿan,turgi resep tayef erdogan,Substitution
+5035174516392308388.wav,kecelakaan,kercelakaan,Substitution
+5035174516392308388.wav,tinggi,ini,Substitution
+5035174516392308388.wav,,dia,Insertion
+5035174516392308388.wav,diyakini penyebabnya,kini inginnya,Substitution
+5035174516392308388.wav,,tenuwa,Insertion
+5035174516392308388.wav,tembakan,temakan,Substitution
+3075541661287156331.wav,,tiju,Insertion
+3075541661287156331.wav,tinggi pegunungan diyakini,kebunang dia kini,Substitution
+15348167519118099798.wav,di,,Deletion
+15348167519118099798.wav,bali,bagi,Substitution
+15348167519118099798.wav,menyelamatkan hutan,menelamakan butan,Substitution
+15348167519118099798.wav,bertumbuh,bertumpu,Substitution
+15348167519118099798.wav,baik sekaligus mengurangi polusi,,Deletion
+16804394677167194460.wav,sedimen,sediment,Substitution
+16804394677167194460.wav,dihentikan,digentikan,Substitution
+12387114741943658530.wav,banjir,rencin,Substitution
+12387114741943658530.wav,dapat,mendapat,Substitution
+12387114741943658530.wav,sedimen,sediman,Substitution
+12387114741943658530.wav,sepanjang sungai,span jansungai,Substitution
+16558020848172193726.wav,banjir,bandir,Substitution
+16558020848172193726.wav,sedimen,cediman,Substitution
+16558020848172193726.wav,,span yang,Insertion
+16558020848172193726.wav,sepanjang sungai berhasil dihentikan,selet brasil di antikam,Substitution
+10002490060307670158.wav,pecah,pca,Substitution
+10002490060307670158.wav,,blok,Insertion
+10002490060307670158.wav,blokade,adel,Substitution
+10002490060307670158.wav,jerman,cermat,Substitution
+13485224400142889523.wav,permusuhan,permusian,Substitution
+13485224400142889523.wav,britania,britanya,Substitution
+13485224400142889523.wav,blokade,blokadu,Substitution
+13994551214691894046.wav,layton meminta,laiternya meneminta,Substitution
+13994551214691894046.wav,perubahan,kerubahan,Substitution
+13994551214691894046.wav,ruu,rou,Substitution
+13994551214691894046.wav,pm meminta penulisan,km meneminta penelisan,Substitution
+13994551214691894046.wav,menyeluruh,menuruh,Substitution
+13994551214691894046.wav,lengkap,mencap,Substitution
+13994551214691894046.wav,ruu,rou,Substitution
+6713211699170383057.wav,beberapa,berapa,Substitution
+6713211699170383057.wav,hutan,udara,Substitution
+6713211699170383057.wav,belantara,,Deletion
+6713211699170383057.wav,hampir,ngambil,Substitution
+6713211699170383057.wav,ditempati,ditempat,Substitution
+5538024599562289084.wav,utara,hitara,Substitution
+5538024599562289084.wav,,di,Insertion
+5538024599562289084.wav,ditempati,tempatik,Substitution
+5538024599562289084.wav,hutan,udang,Substitution
+5538024599562289084.wav,hampir,habis,Substitution
+5538024599562289084.wav,,dekat,Insertion
+5538024599562289084.wav,dapat ditempati,di tempatik,Substitution
+12180981021549277111.wav,hampir,harus,Substitution
+14236957292030954992.wav,utaram kunjungi kuil perlindungan nyonya fatima,utara mungkungjungi gwill perimilan nyabati mahalokasi,Substitution
+14236957292030954992.wav,lokasi,,Deletion
+10957085910041676827.wav,huhne telah mengundurkan,uned lama mengudukkan,Substitution
+10957085910041676827.wav,dan,impositinya,Substitution
+10957085910041676827.wav,posisinya,,Deletion
+10957085910041676827.wav,digantikan,digandikan,Substitution
+10957085910041676827.wav,davey,dewey,Substitution
+10957085910041676827.wav,,nge,Insertion
+10957085910041676827.wav,norman lamb,manip nip,Substitution
+10957085910041676827.wav,davey,dewey,Substitution
+10957085910041676827.wav,berlibur,berbincang,Substitution
+6153754801089331699.wav,dijalankan,dijelaskan,Substitution
+10640291475585594447.wav,kebudayaan tunggal,kemudian pembal,Substitution
+10640291475585594447.wav,dijalankan,nijelengkan,Substitution
+10640291475585594447.wav,sekelompok,sekombok,Substitution
+256711082621140723.wav,bulu,bunuh,Substitution
+256711082621140723.wav,rachis,racis,Substitution
+256711082621140723.wav,â,,Deletion
+256711082621140723.wav,dan barbule â peneliti berkesimpulan,di beberapa bulu penginiti bersikasimpulan,Substitution
+256711082621140723.wav,rachis,racis,Substitution
+256711082621140723.wav,perkembangan,berkembangat,Substitution
+256711082621140723.wav,dibanding ciri ciri lainnya,di banding terima kasih,Substitution
+1603263828027297939.wav,kemungkinan,kubilang,Substitution
+1603263828027297939.wav,,disisikan di masa pake elefanya kepasaran kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil kubilang kecil,Insertion
+1603263828027297939.wav,disisipkan cuma sebagai label,kubilang kecil kubilang kecil,Substitution
+14833225615241196432.wav,disisipkan,disesipkan,Substitution
+14833225615241196432.wav,label,lapel,Substitution
