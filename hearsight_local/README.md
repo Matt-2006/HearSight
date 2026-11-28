@@ -5,12 +5,6 @@ tanpa API eksternal. Browser menangkap suara, mengirimnya (16 kHz, tiap 100 ms) 
 dan server mengirim caption kembali.
 
 ## Menjalankan
-
-Klik dua kali **`run.bat`** (Windows) atau jalankan `./run.sh` (Linux/Mac). Skrip membuat environment, memasang
-dependensi (pertama kali saja), lalu membuka `http://localhost:8000`. Butuh Python 3.10 sampai 3.12.
-
-Cara manual:
-
 ```bash
 python -m venv .venv && .venv\Scripts\activate        # Linux/Mac: source .venv/bin/activate
 pip install -r requirements.txt
