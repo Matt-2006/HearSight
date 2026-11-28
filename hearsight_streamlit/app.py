@@ -134,24 +134,44 @@ if model is not None:
         if (!doc.getElementById("hs-style")) {
           const st = doc.createElement("style"); st.id = "hs-style"; st.textContent = CSS; doc.head.appendChild(st);
         }
+        // Panel pilih device terbuka? (ada label "Audio Input")
+        let panelOpen = false;
         for (const label of doc.querySelectorAll("label")) {
-          if (label.textContent.trim() !== "Audio Input") continue;
+          if (label.textContent.trim().toLowerCase() !== "audio input") continue;
+          panelOpen = true;
           const form = label.closest(".MuiFormControl-root");
           const box = form && form.parentElement && form.parentElement.previousElementSibling;
           if (box) box.style.display = "none";
-          if (form && form.parentElement) form.parentElement.style.paddingTop = "24px";
+          // label dibuat mengalir normal (bukan absolut) supaya tidak terpotong di tepi atas iframe
+          label.style.cssText += ";position:static!important;transform:none!important;display:block!important;margin:0 0 6px 0!important;max-width:none!important;";
+          if (form) { form.style.marginTop = "8px"; form.style.paddingTop = "4px"; }
         }
-        const pick = [...doc.querySelectorAll("button")].find(b => b.textContent.trim().toLowerCase() === "select device");
+        let mirror = doc.getElementById("hs-ind-mirror");
+        if (panelOpen) {            // saat memilih device, keterangan mikrofon disembunyikan
+          if (mirror) mirror.style.display = "none";
+          continue;
+        }
+        const btns = [...doc.querySelectorAll("button")];
+        const txt = b => b.textContent.trim().toLowerCase();
+        const pick = btns.find(b => txt(b) === "select device");
+        const startBtn = btns.find(b => txt(b) === "start" || txt(b) === "stop");
         const src = hostDoc.querySelector(".hs-ind-src");
-        if (pick && src) {
-          let box = doc.getElementById("hs-ind-mirror");
-          if (!box) {
-            box = doc.createElement("div"); box.id = "hs-ind-mirror";
-            box.style.cssText = "margin:0 auto 0 16px;display:flex;align-items:center";
-            pick.parentElement.insertBefore(box, pick);
+        if (pick && startBtn && src) {
+          let row = startBtn;
+          while (row && !row.contains(pick)) row = row.parentElement;
+          if (row && row !== startBtn) {
+            const childOf = el => { while (el.parentElement !== row) el = el.parentElement; return el; };
+            const sChild = childOf(startBtn), pChild = childOf(pick);
+            row.style.display = "flex"; row.style.alignItems = "center"; row.style.justifyContent = "flex-start";
+            pChild.style.marginLeft = "auto";          // Select Device di paling kanan
+            if (!mirror) {
+              mirror = doc.createElement("div"); mirror.id = "hs-ind-mirror";
+            }
+            mirror.style.cssText = "margin:0 16px;display:flex;align-items:center";
+            if (mirror.parentElement !== row || mirror.previousElementSibling !== sChild) row.insertBefore(mirror, sChild.nextSibling);
+            if (mirror.innerHTML !== src.innerHTML) mirror.innerHTML = src.innerHTML;
+            mirrored = true;
           }
-          if (box.innerHTML !== src.innerHTML) box.innerHTML = src.innerHTML;
-          mirrored = true;
         }
       }
       let rule = hostDoc.getElementById("hs-hide-src");
