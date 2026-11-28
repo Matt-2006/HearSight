@@ -19,7 +19,6 @@ di laptop biasa, dengan latensi rendah dan kata sementara yang jelas ditandai.
 | Inferensi | Model dikonversi ke CTranslate2 (`ct2-small-id`) dan dijalankan dengan faster-whisper (GPU float16, atau CPU int8) |
 | Streaming | Audio masuk per chunk ke buffer. Tiap chunk baru, seluruh buffer ditranskripsi ulang (teks sementara / *partial*). Teks dikunci (*committed*) saat ada jeda hening setelah buffer minimal 6 detik, atau buffer mencapai 15 detik |
 
-Teks final ditampilkan putih, teks sementara biru muda.
 
 ## Data
 
