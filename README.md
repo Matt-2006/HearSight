@@ -1,9 +1,5 @@
 # HearSight
 
-**Caption real-time Bahasa Indonesia yang berjalan lokal di laptop.**
-
-Proyek akhir mata kuliah **COMP6822001 Speech Recognition**, Binus University, **Kelompok 10**.
-
 HearSight mengubah suara dari mikrofon menjadi teks (caption) secara real-time. Seluruh pengenalan suara berjalan
 di komputer sendiri (faster-whisper), tanpa API ASR eksternal. Browser menangkap suara, server FastAPI lokal
 mentranskripsinya, dan caption muncul di halaman web.
@@ -169,14 +165,4 @@ hearsight_outputs/             hasil dari notebook
 - Kecepatan bicara adalah **simulasi** (`atempo`), bukan bicara cepat yang alami.
 - **RTF dan latensi diukur di GPU T4 Colab**, belum di laptop. Nilainya akan berbeda tergantung perangkat.
 - WER streaming (24,8%, 50 ujaran) dan WER offline (14,8%, 200 ujaran) diukur pada subset dan cara yang berbeda, jadi keduanya tidak dibandingkan langsung.
-- Belum ada pengujian ke pengguna nyata.
 
-## Anggota Kelompok 10
-
-| NIM | Nama |
-|---|---|
-| 2802389922 | Matthew Fitch Aurick |
-| 2802389260 | Jayson Prasada Siswoyo |
-| 2802394185 | Evan Chastya Pahan |
-| 2802417314 | Haposan Emmanuel Tobias |
-| 2802418992 | Christopher Li |
