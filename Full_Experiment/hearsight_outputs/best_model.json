@@ -1,0 +1,8 @@
+{
+  "name": "finetuned",
+  "model": "D:\\Hearsight\\hearsight_outputs\\models\\ct2-small-id",
+  "mean_WER": 34.739,
+  "mean_RTF": 1.036,
+  "mean_first_word_latency": 2.162,
+  "chunk": 1.0
+}

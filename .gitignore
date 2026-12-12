@@ -6,3 +6,6 @@ __pycache__/
 # Virtual environment
 .venv/
 venv/
+
+Full_Experiment/hearsight_outputs/cache/
+Full_Experiment/hearsight_outputs/data/
