@@ -4,8 +4,6 @@ HearSight mengubah suara dari mikrofon menjadi teks (caption) Bahasa Indonesia s
 suara berjalan di komputer sendiri (faster-whisper), tanpa API ASR eksternal. Browser menangkap suara, server FastAPI
 lokal mentranskripsinya, dan caption muncul di halaman web.
 
-Proyek kelompok 10, mata kuliah COMP6822001 Speech Recognition, Binus University.
-
 ## Latar belakang
 
 Pendengar yang sulit mengikuti ucapan, misalnya di kuliah atau rapat, membutuhkan caption yang **cepat dan stabil**,
@@ -47,7 +45,7 @@ Buffer yang seluruhnya hening (RMS < 0,01) dilewati, sehingga model tidak dijala
 | Test | 687 | 2,37 | 12,40 s | 1,59 | 13,57% |
 
 Tidak ada kalimat dev atau test yang sama dengan kalimat train. Data latih terdiri dari 1.498 pembicara wanita dan
-1.081 pria, sedangkan dev dan test hanya berisi pembicara pria.
+1.081 pria.
 
 ## Eksperimen
 
