@@ -16,20 +16,27 @@ Klik **START**, izinkan mikrofon, lalu bicara. Klik **STOP** untuk melihat ringk
 
 ## Model fine-tuned
 
-Salin folder `ct2-small-id` dari Google Drive (`MyDrive/hearsight_outputs/models/ct2-small-id`) ke folder `models/`:
+Salin folder `ct2-small-id` dari hasil notebook (`hearsight_outputs/models/ct2-small-id`) ke folder `models/`:
 
 ```
 models/
 └── ct2-small-id/      <- berisi model.bin, config.json, tokenizer.json, dst.
 ```
 
-Mulai ulang server, lalu pilih *Fine-tuned* di **Pengaturan**. Tanpa folder itu, aplikasi memakai Whisper asli
-(diunduh otomatis sekali, butuh internet saat pertama kali). Perangkat komputasi `auto` mencoba GPU (float16), lalu pindah ke CPU (int8).
+Jika `hearsight_outputs/` berada di folder yang sama dengan aplikasi, model ditemukan otomatis. Mulai ulang server, lalu pilih
+*Fine-tuned* di **Pengaturan**. Tanpa model itu, aplikasi memakai Whisper small asli (diunduh otomatis sekali, butuh internet saat
+pertama kali). Perangkat komputasi `auto` mencoba GPU (float16), lalu pindah ke CPU (int8).
 
-## Profil
+## Pengaturan yang disarankan
 
-- **Sesuai eksperimen** (default): chunk 1,0 s, min commit 6 s, maks buffer 15 s. Sama dengan notebook, jadi angka di presentasi berlaku.
-- **Latensi rendah**: chunk 0,5 s, min commit 3 s, maks buffer 8 s, decoding lebih ringan. Caption lebih cepat, tetapi belum dievaluasi.
+Chunk bawaan **2 detik**, min commit 6 s, maks buffer 15 s, ambang hening 0,01, greedy decoding (sama dengan notebook).
+Hasil eksperimen (model fine-tuned, GTX 1660 SUPER, 200 ujaran uji):
+
+| Chunk | WER | RTF | Langkah terlambat |
+|---|---|---|---|
+| 0,5 s | 24,78% | 1,80 | 84,1% |
+| 1,0 s | 24,02% | 0,95 | 56,0% |
+| 2,0 s | 24,60% | 0,51 | 0,5% |
 
 Mengukur RTF di laptop: pilih model fine-tuned, perangkat `cpu`, klik START, bicara beberapa kalimat, lalu STOP.
 RTF dan latensi muncul di ringkasan. Catat juga spesifikasi laptop (CPU, RAM).
@@ -37,7 +44,7 @@ RTF dan latensi muncul di ringkasan. Catat juga spesifikasi laptop (CPU, RAM).
 ## Cara kerja
 
 1. Browser (AudioWorklet) mengubah audio mikrofon ke 16 kHz mono dan mengirimnya lewat WebSocket tiap 100 ms.
-2. `hearsight/session.py` menampung audio. Tiap `chunk` (0,25 / 0,5 / 1 / 2 detik) audio baru, seluruh buffer ditranskripsi ulang (hasil sementara).
+2. `hearsight/session.py` menampung audio. Tiap `chunk` (0,5 / 1 / 2 detik; bawaan 2 detik) audio baru, seluruh buffer ditranskripsi ulang (hasil sementara).
 3. Saat buffer >= min commit dan ada jeda hening (atau buffer melewati maks buffer), teks dikunci menjadi final.
 4. Inferensi berjalan di thread terpisah. Kalau model lebih lambat dari chunk, "Antrean" naik dan "Lag" di ringkasan bertambah.
 

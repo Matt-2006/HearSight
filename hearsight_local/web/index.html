@@ -99,7 +99,7 @@
       <div class="grid">
         <label class="f">Model <select id="model"></select></label>
         <label class="f">Ukuran chunk (detik)
-          <select id="chunk"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+          <select id="chunk"><option value="0.5">0.5</option><option value="1">1</option><option value="2" selected>2 (disarankan)</option></select></label>
         <label class="f">Perangkat komputasi
           <select id="compute"><option value="auto">auto</option><option value="cuda">cuda (GPU)</option><option value="cpu">cpu</option></select></label>
       </div>
@@ -108,6 +108,7 @@
         <label class="f">Min. commit (detik) <input id="commit" type="number" min="1" max="20" step="0.5"></label>
         <label class="f">Maks. buffer (detik) <input id="buffer" type="number" min="5" max="40" step="1"></label>
       </div>
+      <div class="note" id="expNote"></div>
       <div class="note">Auto = GPU bila ada, otomatis pindah ke CPU. Setelan hanya berlaku untuk sesi berikutnya.</div>
     </div>
   </details>
@@ -168,6 +169,7 @@ async function init() {
     `<label><input type="radio" name="profile" value="${p.id}" ${i === 0 ? "checked" : ""}> <span>${esc(p.label)} <small>(${esc(p.note)})</small></span></label>`).join("");
   document.querySelectorAll("input[name=profile]").forEach(r => r.addEventListener("change", () => applyProfile(r.value)));
   applyProfile(cfg.profiles[0].id);
+  $("chunk").addEventListener("change", showExp);
   if (!cfg.has_asr) showError("faster-whisper belum terpasang. Jalankan pip install -r requirements.txt lalu mulai ulang server.");
   await refreshDevices();
 }
@@ -176,6 +178,11 @@ function applyProfile(id) {
   $("chunk").value = String(profile.chunk);
   $("commit").value = profile.commit;
   $("buffer").value = profile.buffer;
+  showExp();
+}
+function showExp() {
+  const e = cfg.experiment && cfg.experiment[parseFloat($("chunk").value).toFixed(1)];
+  $("expNote").textContent = e ? `Hasil eksperimen (fine-tuned, GTX 1660 SUPER): chunk ${$("chunk").value} s → WER ${e.wer.toFixed(2)}%, RTF ${e.rtf.toFixed(2)}, langkah terlambat ${e.lag.toFixed(1)}% (${e.note}). Pada perangkat lain hasilnya bisa berbeda.` : "";
 }
 
 // ---------------------------------------------------------------- perangkat audio
@@ -241,6 +248,7 @@ async function onMessage(ev) {
     setCaption(m.text, "", "Tidak ada ucapan yang terdeteksi.");
     const t = [`${m.model} · ${m.device} · chunk ${m.chunk} s`, "Durasi: " + fmt(m.audio_sec, 1)];
     if (m.rtf != null) t.push("RTF: " + fmt(m.rtf, 2, ""), "Latensi/update: " + fmt(m.infer_mean), "Kata pertama: " + fmt(m.first_word), "Lag: " + m.lag_pct.toFixed(0) + "%");
+    if (m.rtf != null && (m.rtf > 1 || m.lag_pct > 20)) t.push("⚠ Tidak mengejar audio: pakai chunk 2 detik atau perangkat lebih cepat");
     setTags(t);
     finalText = m.text; $("dl").hidden = !m.text;
     if (ws) { const w = ws; ws = null; w.onclose = null; w.close(); }
@@ -249,7 +257,7 @@ async function onMessage(ev) {
 
 async function startMic() {
   const id = $("device").value;
-  stream = await navigator.mediaDevices.getUserMedia({ audio: id ? { deviceId: { exact: id }, channelCount: 1 } : { channelCount: 1 } });
+  stream = await navigator.mediaDevices.getUserMedia({ audio: id ? { deviceId: { exact: id }, channelCount: 1, autoGainControl: true } : { channelCount: 1, autoGainControl: true } });
   await refreshDevices(id);                                  // label perangkat sekarang tersedia
   ctx = new AudioContext();
   await ctx.audioWorklet.addModule("/static/worklet.js");
