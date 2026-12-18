@@ -20,7 +20,7 @@
 ---
 
 > [!IMPORTANT]
-> Proyek kelompok 10 untuk mata kuliah COMP6822001 Speech Recognition, Binus University. Angka kecepatan (RTF dan latensi) diukur di satu perangkat (GTX 1660 SUPER) dan akan berbeda di perangkat lain.
+> Angka kecepatan (RTF dan latensi) diukur di satu perangkat (GTX 1660 SUPER) dan akan berbeda di perangkat lain.
 
 ## Apa ini?
 
@@ -285,7 +285,7 @@ Streaming 200 ujaran untuk 2 model memakan waktu sekitar 9 jam di GPU kelas GTX 
 - Belum ada pengujian dengan pengguna (user testing) di repositori ini.
 - WER streaming dan WER offline diukur pada jumlah ujaran dan cara yang berbeda, jadi keduanya tidak dibandingkan langsung.
 
-## Tim
+## Anggota Tim
 
 Kelompok 10, COMP6822001 Speech Recognition:
 
@@ -295,6 +295,3 @@ Kelompok 10, COMP6822001 Speech Recognition:
 4. Haposan Emmanuel Tobias
 5. Christopher Li
 
-## Lisensi
-
-Repositori ini belum memiliki file lisensi. Data FLEURS dan DEMAND memiliki syarat penggunaan masing-masing di halaman sumbernya, jadi periksa sebelum memakai ulang data, model, atau hasilnya.
